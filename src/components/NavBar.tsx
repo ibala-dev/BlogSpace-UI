@@ -1,19 +1,37 @@
-import { Link } from 'react-router-dom';
-export function Navbar() {
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+
+function Navbar() {
+  const navigate = useNavigate();
+
+  useLocation();
+
+  const token = localStorage.getItem('token');
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    navigate('/login');
+  };
+
   return (
     <nav>
-      <div>
-        <Link to="/" style={{ textDecoration: 'none' }}>
-          <h2>BlogSpace</h2>
-        </Link>
-      </div>
+      <Link to="/">
+        <h2>BlogSpace</h2>
+      </Link>
 
       <div>
         <Link to="/">Home</Link>
-        {' | '}
-        <Link to="/posts/new">Create Post</Link>
-        {' | '}
-        <Link to="/login">Login</Link>
+
+        {token ? (
+          <>
+            <Link to="/posts/new">New Post</Link>
+
+            <button onClick={handleLogout}>
+              Logout
+            </button>
+          </>
+        ) : (
+          <Link to="/login">Login</Link>
+        )}
       </div>
     </nav>
   );
