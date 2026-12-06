@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import api from '../api/axios';
-
+import { Navigate } from 'react-router-dom';
 function Login() {
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
@@ -15,6 +15,8 @@ function Login() {
         email,
         password,
       });
+      localStorage.setItem('token', response.data.access_token);
+        Navigate('/');
 
       console.log(response.data);
 
