@@ -1,8 +1,16 @@
-import { Navigate } from "react-router-dom"
-function logout(){
-    localStorage.removeItem('token')
-    Navigate('/login')
+import { useNavigate } from "react-router-dom";
+
+export function LogOut() {
+    const navigate = useNavigate();
+
+    function logout() {
+        localStorage.removeItem("token");
+        navigate("/login", { replace: true });
+    }
+
+    return (
+        <button onClick={logout}>
+            Log Out
+        </button>
+    );
 }
-export function LogOut (){
-    <button onClick={logout}> Log Out</button>
-}           
