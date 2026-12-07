@@ -1,5 +1,5 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-
+import { LogOut } from '../pages/Logout';
 function Navbar() {
   const navigate = useNavigate();
 
@@ -7,10 +7,6 @@ function Navbar() {
 
   const token = localStorage.getItem('token');
 
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    navigate('/login');
-  };
 
   return (
     <nav>
@@ -25,7 +21,7 @@ function Navbar() {
           <>
             <Link to="/posts/new">New Post</Link>
 
-            <button onClick={handleLogout}>
+            <button onClick={LogOut}>
               Logout
             </button>
           </>
