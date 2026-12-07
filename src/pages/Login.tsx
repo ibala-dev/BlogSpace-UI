@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import api from '../api/axios';
-import { Navigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 function Login() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [error, setError] = useState<string>('');
@@ -16,8 +17,7 @@ function Login() {
         password,
       });
       localStorage.setItem('token', response.data.access_token);
-        Navigate('/');
-
+      navigate('/');
       console.log(response.data);
 
     } catch (err: any) {
@@ -45,6 +45,7 @@ function Login() {
           placeholder="Enter your password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          autoComplete="current-password"
           required
         />
 
