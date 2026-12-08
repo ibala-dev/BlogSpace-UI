@@ -6,6 +6,7 @@ interface Post {
   id: number;
   title: string;
   author: {
+    id: number;
     name: string;
   };
   createdAt: string;

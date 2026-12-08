@@ -37,6 +37,8 @@ function PostDetail() {
     fetchPost();
   }, [id]);
 
+
+
   // Decode JWT and get logged-in user ID
   let currentUserId: string | null = null;
 
@@ -107,6 +109,8 @@ function PostDetail() {
       )}
     </div>
   );
+
+  
 }
 
 export default PostDetail;
