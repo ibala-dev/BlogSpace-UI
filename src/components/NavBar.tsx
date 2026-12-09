@@ -1,8 +1,7 @@
-
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 function Navbar() {
-  const location = useLocation();
+  useLocation(); // makes the navbar re-render when the page changes
   const navigate = useNavigate();
 
   const token = localStorage.getItem('token');
@@ -13,25 +12,34 @@ function Navbar() {
   }
 
   return (
-    <nav>
-      <Link to="/">
-        <h2>BlogSpace</h2>
+    <nav className="navbar">
+      <div className="navbar-inner">
+        <Link to="/" className="brand">
+          <h2>BlogSpace</h2>
+        </Link>
+          <div className="nav-links">
+  <Link to="/">Home</Link>
+
+  {token ? (
+    <>
+      <Link to="/posts/new" className="btn btn-primary">
+        New Post
       </Link>
 
-      <div>
-        <Link to="/">Home</Link>
+      <button className="btn btn-outline" onClick={logout}>
+        Logout
+      </button>
+    </>
+  ) : (
+    <>
+      <Link to="/login" className="btn btn-primary">
+        Login
+      </Link>
 
-        {token ? (
-          <>
-            <Link to="/posts/new">New Post</Link>
-
-            <button onClick={logout}>
-              Logout
-            </button>
-          </>
-        ) : (
-          <Link to="/login">Login</Link>
-        )}
+      <Link to="/register">Register</Link>
+    </>
+  )}
+</div>
       </div>
     </nav>
   );
