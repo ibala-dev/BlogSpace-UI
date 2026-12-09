@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 
 interface Post {
@@ -27,7 +27,7 @@ function PostDetail() {
       try {
         const response = await api.get('/posts/' + id);
         setPost(response.data);
-      } catch (err) {
+      } catch {
         setError('Failed to fetch post');
       } finally {
         setLoading(false);
@@ -37,9 +37,6 @@ function PostDetail() {
     fetchPost();
   }, [id]);
 
-
-
-  // Decode JWT and get logged-in user ID
   let currentUserId: string | null = null;
 
   const token = localStorage.getItem('token');
@@ -47,13 +44,8 @@ function PostDetail() {
   if (token) {
     try {
       const payload = JSON.parse(
-        atob(
-          token.split('.')[1]
-            .replace(/-/g, '+')
-            .replace(/_/g, '/')
-        )
+        atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')),
       );
-
       currentUserId = String(payload.sub);
     } catch {
       currentUserId = null;
@@ -64,53 +56,57 @@ function PostDetail() {
   const isAuthor =
     post !== null &&
     currentUserId !== null &&
-    currentUserId === String(post.author.id);
+    currentUserId === String(post.author?.id);
 
   // Delete post
   const handleDelete = async () => {
+    if (!window.confirm('Delete this post?')) return;
     try {
       await api.delete('/posts/' + id);
       navigate('/');
-    } catch (err) {
+    } catch {
       setError('Failed to delete post');
     }
   };
 
-  if (loading) return <p>Loading post...</p>;
+  if (loading) return <p className="center muted">Loading post...</p>;
 
-  if (error) return <p>{error}</p>;
-
-  if (!post) return <p>Post not found</p>;
+  // Only replace the whole page with the error if the post never loaded
+  if (!post) {
+    return <div className="error">{error || 'Post not found'}</div>;
+  }
 
   return (
-    <div>
-      <h1>{post.title}</h1>
+    <article className="card">
+      <Link to="/" className="back">← Back to posts</Link>
 
-      <p>Author: {post.author.name}</p>
+      <h1 className="post-title">{post.title}</h1>
 
-      <p>
-        Date: {new Date(post.createdAt).toLocaleDateString()}
+      <p className="meta">
+        By {post.author?.name ?? 'Unknown'} ·{' '}
+        {new Date(post.createdAt).toLocaleDateString()}
       </p>
 
-      <div>
-        {post.content}
-      </div>
+      {error && <div className="error">{error}</div>}
+
+      <div className="post-content">{post.content}</div>
 
       {isAuthor && (
-        <div>
-          <button onClick={() => navigate(`/posts/${id}/edit`)}>
+        <div className="actions">
+          <button
+            className="btn btn-outline"
+            onClick={() => navigate(`/posts/${id}/edit`)}
+          >
             Edit
           </button>
 
-          <button onClick={handleDelete}>
+          <button className="btn btn-danger" onClick={handleDelete}>
             Delete
           </button>
         </div>
       )}
-    </div>
+    </article>
   );
-
-  
 }
 
 export default PostDetail;

@@ -5,6 +5,7 @@ import api from '../api/axios';
 interface Post {
   id: number;
   title: string;
+  content: string; // added so we can show a preview
   author: {
     id: number;
     name: string;
@@ -32,32 +33,47 @@ function Home() {
     fetchPosts();
   }, []);
 
-  if (loading) return <p>Loading posts...</p>;
+  if (loading) return <p className="center muted">Loading posts...</p>;
 
-  if (error) return <p>{error}</p>;
+  if (error) return <div className="error">{error}</div>;
 
   return (
     <div>
-      <h1>BlogSpace</h1>
+      <h1 className="page-title">Latest posts</h1>
 
       {posts.length === 0 ? (
-        <p>No posts yet</p>
+        <div className="center empty">
+          <h2>No posts yet</h2>
+          <p className="muted">Be the first to write something.</p>
+          <Link to="/posts/new" className="btn btn-primary">
+            Create a post
+          </Link>
+        </div>
       ) : (
-        posts.map((post) => (
-          <div key={post.id}>
-            <h2>
-              <Link to={`/posts/${post.id}`}>
-                {post.title}
+        <div className="post-list">
+          {posts.map((post) => (
+            <article key={post.id} className="card post-card">
+              <h2>
+                <Link to={`/posts/${post.id}`}>{post.title}</Link>
+              </h2>
+
+              <p className="meta">
+                By {post.author?.name ?? 'Unknown'} ·{' '}
+                {new Date(post.createdAt).toLocaleDateString()}
+              </p>
+
+              <p className="preview">
+                {post.content.length > 150
+                  ? post.content.slice(0, 150) + '...'
+                  : post.content}
+              </p>
+
+              <Link to={`/posts/${post.id}`} className="read-more">
+                Read more →
               </Link>
-            </h2>
-
-            <p>Author: {post.author?.name ?? 'Unknown'}</p>
-
-            <p>
-              Date: {new Date(post.createdAt).toLocaleDateString()}
-            </p>
-          </div>
-        ))
+            </article>
+          ))}
+        </div>
       )}
     </div>
   );

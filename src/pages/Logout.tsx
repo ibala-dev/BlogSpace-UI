@@ -1,16 +1,16 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from 'react-router-dom';
 
 export function LogOut() {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
-    function logout() {
-        localStorage.removeItem("token");
-        navigate("/login", { replace: true });
-    }
+  function logout() {
+    localStorage.removeItem('token');
+    navigate('/login', { replace: true });
+  }
 
-    return (
-        <button onClick={logout}>
-            Log Out
-        </button>
-    );
+  return (
+    <button type="button" className="btn btn-outline" onClick={logout}>
+      Log Out
+    </button>
+  );
 }

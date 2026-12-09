@@ -23,6 +23,7 @@ function PostForm() {
   const [content, setContent] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(isEditing);
+  const [saving, setSaving] = useState(false);
 
   // Load existing post when editing
   useEffect(() => {
@@ -54,6 +55,8 @@ function PostForm() {
       return;
     }
 
+    setSaving(true);
+
     try {
       let response;
 
@@ -78,7 +81,6 @@ function PostForm() {
       } else {
         navigate('/');
       }
-
     } catch (err: unknown) {
       if (axios.isAxiosError<ApiErrorResponse>(err)) {
         if (err.response?.status === 400) {
@@ -87,29 +89,33 @@ function PostForm() {
           setError(
             Array.isArray(message)
               ? message.join(', ')
-              : message || 'Validation failed'
+              : message || 'Validation failed',
           );
         } else {
-          setError(err.response?.data?.message?.toString() || 'Something went wrong');
+          setError(
+            err.response?.data?.message?.toString() || 'Something went wrong',
+          );
         }
       } else {
         setError('Something went wrong');
       }
+      setSaving(false);
     }
   };
 
-  if (loading) return <p>Loading post...</p>;
+  if (loading) return <p className="center muted">Loading post...</p>;
 
   return (
-    <div>
+    <div className="card">
       <h1>{isEditing ? 'Edit Post' : 'Create Post'}</h1>
 
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+      {error && <div className="error">{error}</div>}
 
       <form onSubmit={handleSubmit}>
         <div>
-          <label>Title</label>
+          <label htmlFor="title">Title</label>
           <input
+            id="title"
             type="text"
             placeholder="Enter post title"
             value={title}
@@ -119,8 +125,9 @@ function PostForm() {
         </div>
 
         <div>
-          <label>Content</label>
+          <label htmlFor="content">Content</label>
           <textarea
+            id="content"
             placeholder="Write your post..."
             value={content}
             onChange={(e) => setContent(e.target.value)}
@@ -128,9 +135,23 @@ function PostForm() {
           />
         </div>
 
-        <button type="submit">
-          {isEditing ? 'Update Post' : 'Create Post'}
-        </button>
+        <div className="actions">
+          <button type="submit" className="btn btn-primary" disabled={saving}>
+            {saving
+              ? 'Saving...'
+              : isEditing
+                ? 'Update Post'
+                : 'Create Post'}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => navigate(-1)}
+          >
+            Cancel
+          </button>
+        </div>
       </form>
     </div>
   );
